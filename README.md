@@ -1,5 +1,7 @@
 # Roof structure planner
 
+**Open the tool: https://pourimo.github.io/roof-structure-planner/**
+
 A preliminary structural design tool for the Architectural Design Studio 2 course. It runs in the browser as a single page (`index.html`), with nothing to install.
 
 ## What students do
