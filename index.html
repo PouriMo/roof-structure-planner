@@ -173,6 +173,11 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
 .cards{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .kv dd{white-space:normal}
 .card.wide{grid-column:span 2}
+.sbar{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:0}
+.sbar b{font-size:13px;padding:0 8px}
+.sth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fnd{fill:none;stroke:var(--mute);stroke-dasharray:4 3;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.legend .ovsw{display:inline-block;width:14px;height:10px;vertical-align:-1px;background:repeating-linear-gradient(45deg,#dc3c3d 0 2px,transparent 2px 5px);border:1px solid #dc3c3d}
 @media(min-width:861px){.stage{position:sticky;top:0;align-self:start}}
 @media (max-width:760px){.card.wide{grid-column:auto}}
 </style>
@@ -189,14 +194,21 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
 
 <section class="tool" id="tool">
  <aside class="panel" id="panel">
-  <section class="grp"><h3>1 · Plan image</h3>
+  <section class="grp"><h3>1 · Storeys</h3>
+   <p class="small mute">Start here: set how many storeys the building has and how tall each one is. Then draw one storey at a time: pick it with the storey buttons above the plan. The storey you draw is solid, the others fade.</p>
+   <label class="lab">Number of storeys<select id="nst"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+   <b class="small">Storey heights, m</b>
+   <div class="sth" id="sth"></div>
+   <button type="button" id="copyup">Copy this storey's plan to the storey above</button>
+  </section>
+  <section class="grp"><h3>2 · Plan image</h3>
    <div class="row"><label class="btn" for="imgf" tabindex="0" id="imglab">Import plan image</label><input type="file" id="imgf" accept="image/*" hidden><button type="button" id="imgdel">Remove</button></div>
    <label class="lab">Image opacity<input type="range" id="imgop" min="0.1" max="1" step="0.05" value="0.55"></label>
    <p class="small mute" id="scinfo">After importing, choose Scale and click two points whose distance you know.</p>
    <div class="two" id="scbox" hidden><label class="lab">Real distance, m<input type="number" id="sdist" step="0.01" min="0.1"></label><button type="button" id="sapply" style="align-self:end">Apply scale</button></div>
   </section>
-  <section class="grp"><h3>2 · Draw</h3>
-   <div class="two"><label class="lab">Storey shown<select id="lvl"></select></label><label class="lab">Snap step<select id="snapv"><option value="0">Off</option><option value="0.1">0.10 m</option><option value="0.25">0.25 m</option><option value="0.5">0.50 m</option><option value="1">1.00 m</option><option value="1.2">1.20 m</option><option value="1.25">1.25 m</option><option value="1.5">1.50 m</option><option value="2.5">2.50 m</option><option value="5">5.00 m</option></select></label></div>
+  <section class="grp"><h3>3 · Draw</h3>
+   <div class="two"><label class="lab">Snap step<select id="snapv"><option value="0">Off</option><option value="0.1">0.10 m</option><option value="0.25">0.25 m</option><option value="0.5">0.50 m</option><option value="1">1.00 m</option><option value="1.2">1.20 m</option><option value="1.25">1.25 m</option><option value="1.5">1.50 m</option><option value="2.5">2.50 m</option><option value="5">5.00 m</option></select></label></div>
    <div class="tools" role="radiogroup" aria-label="Drawing tool">
     <input type="radio" name="tool" id="t-select" value="select" checked><label for="t-select">Select</label>
     <input type="radio" name="tool" id="t-col" value="col"><label for="t-col">Column</label>
@@ -206,10 +218,10 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
     <input type="radio" name="tool" id="t-erase" value="erase"><label for="t-erase">Erase</label>
    </div>
    <div class="row"><button type="button" id="connect">Connect columns</button><button type="button" id="undo">Undo</button><button type="button" id="del">Delete selected</button></div>
-   <p class="small mute">Draw in the plan, or in the 3D Top view, which is a true plan. A zone drawn while one storey is shown starts at that storey.</p>
+   <p class="small mute">A <b>zone</b> is the outline of a floor plate, its footprint: draw it along the edge of the slab. What you draw goes on the active storey: columns start there, beams carry its ceiling. Draw in the plan or in the 3D Top view, which is a true plan.</p>
    <label class="chk"><input type="checkbox" id="zfill" checked> Shade the zones on the plan</label>
    <div id="cform" class="grp" hidden><b class="sub">Selected column</b>
-    <div class="three" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><label class="lab">x, m<input type="number" id="cx" step="0.05"></label><label class="lab">y, m<input type="number" id="cy" step="0.05"></label><label class="lab">Starts at, m<input type="number" id="cfrom" step="0.1" min="0" list="lvls"></label></div>
+    <div class="two"><label class="lab">x, m<input type="number" id="cx" step="0.05"></label><label class="lab">y, m<input type="number" id="cy" step="0.05"></label></div><div class="two"><label class="lab">Starts on<select id="cfrom"></select></label><label class="lab">Goes up to<select id="ctop"></select></label></div>
     <p class="small mute" id="cnote"></p>
    </div>
    <div class="grp" style="gap:6px"><b class="small">Clean the scene</b>
@@ -220,7 +232,7 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
     <button type="button" id="addgrid" style="margin-top:8px">Add grid zone</button>
    </details>
   </section>
-  <section class="grp"><h3>3 · Selected zone</h3>
+  <section class="grp"><h3>4 · Selected zone</h3>
    <p class="small mute" id="znone">Click a zone on the plan, or draw one with the Zone tool.</p>
    <div id="zform" class="grp">
     <label class="lab">Name<input type="text" id="zname" maxlength="40"></label>
@@ -230,9 +242,8 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
      <input type="radio" name="zmat" id="zm-rc" value="rc"><label for="zm-rc"><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="6" y="2" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="11" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><circle cx="23" cy="19" r="2"/><circle cx="11" cy="7" r="1.4"/><circle cx="23" cy="7" r="1.4"/></g></svg>Concrete</label>
     </div>
     <label class="lab">Structural system<select id="zty"></select></label>
-    <div class="two"><label class="lab">Storeys<select id="zns"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label class="lab">Storey height, m<input type="number" id="zH" min="2.4" max="12" step="0.1"></label></div>
-    <label class="lab">Starts at height, m<input type="number" id="zbase" min="0" max="60" step="0.1" list="lvls"></label>
-    <datalist id="lvls"></datalist>
+    <div class="two"><label class="lab">From storey<select id="zs0"></select></label><label class="lab">Storeys it spans<select id="zn"></select></label></div>
+    <label class="chk"><input type="checkbox" id="ztall"> One tall space, no floors inside</label>
     <div class="two"><label class="lab">Beam section<select id="zbs"></select></label><label class="lab">Column section<select id="zcs"></select></label></div>
     <b class="sub">Roof</b>
     <label class="lab">Roof build-up<select id="zrp"></select></label>
@@ -245,7 +256,7 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
     <label class="lab">Floor slab<select id="zfs"></select></label>
    </div>
   </section>
-  <section class="grp"><h3>4 · Site and checks</h3>
+  <section class="grp"><h3>5 · Site and checks</h3>
    <label class="lab">Snow on a flat roof, NTC 2018 §3.4<select id="sn"><option value="0.48">Zone III, south and islands, sea level (0.48)</option><option value="0.8">Zone II, centre, sea level (0.80)</option><option value="1.2">Zone I, Po valley, Milan (1.20)</option><option value="1.87">Zone I, hills at 600 m (1.87)</option><option value="3.21">Zone I, mountains at 1000 m (3.21)</option></select></label>
    <div class="two"><label class="lab">Deflection limit<select id="lim"><option value="250">L/250</option><option value="300">L/300</option><option value="400">L/400</option></select></label><label class="lab">Deflection map<select id="map"></select></label></div>
    <div id="maplist"></div>
@@ -254,10 +265,10 @@ tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
  </aside>
 
  <div class="stage">
-  <div class="vtabs" id="vtabs"><button type="button" data-vw="plan">Plan</button><button type="button" data-vw="v3d">3D</button><button type="button" data-vw="both" class="on">Both</button></div>
+  <div class="vtabs" id="vtabs"><button type="button" data-vw="plan">Plan</button><button type="button" data-vw="v3d">3D</button><button type="button" data-vw="both" class="on">Both</button><span class="sbar" id="sbar" role="group" aria-label="Storey to draw"></span></div>
   <div class="views both" id="views">
    <div class="planw" id="planw"><svg id="plan" tabindex="0" role="application" aria-label="Plan editor"></svg><div class="zbtn"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit">Fit</button></div><div class="legend" id="legend"></div><p class="hint" id="hint"></p></div>
-   <div class="view" id="view" role="img" aria-label="3D model of the structure; drag to turn it"><div class="vbar" id="vbar"><button type="button" data-v="axo" class="on">3D</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button><button type="button" id="roofbtn" aria-pressed="false">Roof</button></div><p class="vmsg" id="vmsg">Loading the 3D model…</p><p class="vnote" id="vnote"></p></div>
+   <div class="view" id="view" role="img" aria-label="3D model of the structure; drag to turn it"><div class="vbar" id="vbar"><button type="button" data-v="axo" class="on">3D</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button><button type="button" id="roofbtn" aria-pressed="false">Roof</button><button type="button" id="fndbtn" aria-pressed="false">Foundations</button></div><p class="vmsg" id="vmsg">Loading the 3D model…</p><p class="vnote" id="vnote"></p></div>
   </div>
   <div class="figs" id="figs"></div>
  </div>
@@ -523,11 +534,11 @@ function polyD(p,P){let m=1e9;for(let i=0;i<P.length;i++)m=Math.min(m,segD(p,P[i
 const inZone=(p,z,tol=.35)=>z.pts.length>2&&(pip(p,z.pts)||polyD(p,z.pts)<=tol);
 function area(P){let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a/2)}
 function cent(P){let x=0,y=0;for(const p of P){x+=p[0];y+=p[1]}return[x/P.length,y/P.length]}
-const top=z=>z.base+z.ns*z.H,lvY=(z,k)=>+(z.base+k*z.H).toFixed(3),near=(a,b)=>Math.abs(a-b)<.02,yk=y=>(+y).toFixed(2);
+const top=z=>z.lvls[z.lvls.length-1],lvY=(z,k)=>z.lvls[k],near=(a,b)=>Math.abs(a-b)<.02,yk=y=>(+y).toFixed(2);
 
 /* ---------- state ---------- */
 let S=null;
-const ZDEF={mat:"rc",ty:"beam",ns:2,H:3.4,base:0,bs:"R",cs:"S",rp:"std",g2:0,qr:.5,rs:"auto",qf:"C1",fp:"tiles",pt:.8,g2f:0,fs:"auto"};
+const ZDEF={mat:"rc",ty:"beam",s0:0,n:1,tall:false,bs:"R",cs:"S",rp:"std",g2:0,qr:.5,rs:"auto",qf:"C1",fp:"tiles",pt:.8,g2f:0,fs:"auto"};
 function fixZone(z){
  const o={...ZDEF,...z};
  if(typeof o.qf==="number")o.qf={2:"A",3:"C1",5:"C3",6:"E1"}[o.qf]||"C1";
@@ -535,23 +546,36 @@ function fixZone(z){
  o.bs=bsOf(o.mat,o.bs);o.cs=csOf(o.mat,o.cs);
  if(!(o.g2>0))o.g2=+sumW([...ROOF[o.rp].L,...ROOF[o.rp].B]).toFixed(2);
  if(!(o.g2f>0))o.g2f=+(sumW([...FLOOR[o.fp].L,...FLOOR[o.fp].B])+o.pt).toFixed(2);
- o.base=+o.base||0;o.ns=+o.ns||1;o.H=+o.H||3.4;return o;
+ o.s0=Math.max(0,o.s0|0);o.n=Math.max(1,o.n|0);o.tall=!!o.tall;return o;
 }
-function blank(){return{zones:[],cols:[],beams:[],img:null,imgOp:.55,snow:1.2,lim:250,snapv:.5,lvl:"all",map:"off",nid:1,zid:null,sel:null,R:{...R0}}}
+function EL(){const e=[0];for(const h of S.st)e.push(+(e[e.length-1]+h).toFixed(3));return e}
+const stLab=z=>`storey ${z.s0+1}${z.n>1?"–"+(z.s0+z.n):""}${z.tall&&z.n>1?", one tall space":""}`;
+const stName=i=>`Storey ${i+1}${i===0?" (ground)":""}, +${n2(EL()[i])}`;
+function sync(){const N=S.st.length,E=EL();
+ for(const z of S.zones){z.s0=Math.min(Math.max(0,z.s0|0),N-1);z.n=Math.min(Math.max(1,z.n|0),N-z.s0);if(z.n<2)z.tall=false;z.base=E[z.s0];z.lvls=z.tall?[E[z.s0],E[z.s0+z.n]]:E.slice(z.s0,z.s0+z.n+1);z.ns=z.lvls.length-1;z.H=+(z.lvls[z.ns]-z.lvls[z.ns-1]).toFixed(3)}
+ for(const c of S.cols){c.s0=Math.min(Math.max(0,c.s0|0),N-1);c.from=E[c.s0];c.top=c.s1!=null&&c.s1>c.s0&&c.s1<=N?E[c.s1]:null}
+ S.beams=S.beams.filter(b=>b.s==null||b.s<N);if(S.act>=N)S.act=N-1}
+function migrate(s){
+ if(!Array.isArray(s.st)){const zs=s.zones||[],H0=(zs[0]&&+zs[0].H)||3.4;let N=1;
+  for(const z of zs)N=Math.max(N,Math.round(((+z.base||0)+(+z.ns||1)*(+z.H||H0))/H0));s.st=Array(Math.min(8,N)).fill(H0);
+  for(const z of zs)if(z.s0==null){z.s0=Math.round((+z.base||0)/H0);const n=Math.max(1,Math.round((+z.ns||1)*(+z.H||H0)/H0));z.tall=(+z.ns||1)===1&&n>1;z.n=n}
+  for(const c of s.cols||[])if(c.s0==null)c.s0=Math.round((c.from||0)/H0)}
+ if(s.act==null)s.act=-1;return s}
+function blank(){return{st:[3.4,3.4],act:-1,zones:[],cols:[],beams:[],img:null,imgOp:.55,snow:1.2,lim:250,snapv:.5,map:"off",nid:1,zid:null,sel:null,R:{...R0}}}
 function example(){
- const s=blank(),id=()=>s.nid++;
- const col=(x,y)=>{let c=s.cols.find(c=>Math.hypot(c.x-x,c.y-y)<.05);if(!c){c={id:id(),x,y,from:0};s.cols.push(c)}return c.id};
+ const s=blank(),id=()=>s.nid++;s.st=[3.4,3.4,3.6];
+ const col=(x,y)=>{let c=s.cols.find(c=>Math.hypot(c.x-x,c.y-y)<.05);if(!c){c={id:id(),x,y,s0:0};s.cols.push(c)}return c.id};
  const bm=(a,b)=>s.beams.push({id:id(),a,b});
  const g=[];for(let i=0;i<=4;i++){g[i]=[];for(let j=0;j<=2;j++)g[i][j]=col(i*6,j*6)}
  for(let i=0;i<=4;i++)for(let j=0;j<=2;j++){if(i<4)bm(g[i][j],g[i+1][j]);if(j<2)bm(g[i][j],g[i][j+1])}
- const za=fixZone({id:id(),name:"Classrooms",pts:[[0,0],[24,0],[24,12],[0,12]],mat:"rc",ty:"beam",ns:2,H:3.4,rp:"terrace",qr:4,qf:"C1",fp:"tiles"});
- const zs=fixZone({id:id(),name:"Studio on top",pts:[[0,0],[12,0],[12,12],[0,12]],mat:"timber",ty:"beam",ns:1,H:3.6,base:6.8,rp:"green",qf:"C1",fp:"timber",bs:"R",cs:"S"});
+ const za=fixZone({id:id(),name:"Classrooms",pts:[[0,0],[24,0],[24,12],[0,12]],mat:"rc",ty:"beam",s0:0,n:2,rp:"terrace",qr:4,qf:"C1",fp:"tiles"});
+ const zs=fixZone({id:id(),name:"Studio on top",pts:[[0,0],[12,0],[12,12],[0,12]],mat:"timber",ty:"beam",s0:2,n:1,rp:"green",qf:"C1",fp:"timber",bs:"R",cs:"S"});
  const r0=col(38,-1.5),r1=col(38,6),r2=col(38,13.5);
  bm(g[4][0],r0);bm(g[4][1],r1);bm(g[4][2],r2);bm(r0,r1);bm(r1,r2);
- const zb=fixZone({id:id(),name:"Hall",pts:[[24,0],[38,-1.5],[38,13.5],[24,12]],mat:"timber",ty:"pratt",ns:1,H:5.5,rp:"std",qf:"C4",fp:"timber"});
+ const zb=fixZone({id:id(),name:"Hall",pts:[[24,0],[38,-1.5],[38,13.5],[24,12]],mat:"timber",ty:"pratt",s0:0,n:2,tall:true,rp:"std",qf:"C4",fp:"timber"});
  const c1=col(8,18),c2=col(12,18),c3=col(16,18);
  bm(g[1][2],c1);bm(g[2][2],c2);bm(g[3][2],c3);bm(c1,c2);bm(c2,c3);
- const zc=fixZone({id:id(),name:"Entrance canopy",pts:[[6,12],[18,12],[16,18],[8,18]],mat:"steel",ty:"tree",ns:1,H:3.4,rp:"light",bs:"I",cs:"CHS",qf:"C1"});
+ const zc=fixZone({id:id(),name:"Entrance canopy",pts:[[6,12],[18,12],[16,18],[8,18]],mat:"steel",ty:"tree",s0:0,n:1,rp:"light",bs:"I",cs:"CHS",qf:"C1"});
  s.zones.push(za,zs,zb,zc);s.zid=za.id;return s;
 }
 
@@ -572,8 +596,8 @@ const dispT=s=>s.k==="trap"?.08:Math.min(Math.max(s.t,.06),.5);
 function prep(z,ty,cm){
  const A=z.pts.length>2?area(z.pts):0,fm=ty==="plate"?"rc":ty==="clt"?"timber":z.mat;
  const o={z,ty,id:z.id,A,fm,err:"",ledger:[],lv:[],hideCols:ty==="clt",bs:bsOf(fm,z.bs)};
- o.zc=S.cols.filter(c=>(c.from||0)<=z.base+.01&&inZone([c.x,c.y],z));o.zb=[];
- if(A>=1)for(const b of S.beams){const a=cm.get(b.a),c=cm.get(b.b);if(a&&c&&inZone([(a.x+c.x)/2,(a.y+c.y)/2],z))o.zb.push({id:b.id,p:[a.x,a.y],q:[c.x,c.y],ca:a.id,cb:c.id,L:Math.hypot(c.x-a.x,c.y-a.y)})}
+ o.zc=S.cols.filter(c=>(c.from||0)<=z.base+.01&&(c.top==null||c.top>z.base+.01)&&inZone([c.x,c.y],z));o.zb=[];
+ if(A>=1)for(const b of S.beams){const a=cm.get(b.a),c=cm.get(b.b);if(a&&c&&(b.s==null||(b.s>=z.s0-1&&b.s<z.s0+z.n))&&inZone([(a.x+c.x)/2,(a.y+c.y)/2],z))o.zb.push({id:b.id,s:b.s,p:[a.x,a.y],q:[c.x,c.y],ca:a.id,cb:c.id,L:Math.hypot(c.x-a.x,c.y-a.y)})}
  const zc=o.zc,zb=o.zb;
  if(A<1)o.err="Draw the outline of this zone with at least three corners.";
  else if(ty!=="clt"&&zc.length<2)o.err="Place at least two columns inside this zone.";
@@ -598,6 +622,7 @@ function prep(z,ty,cm){
  const sup=o.sm.pts.map(p=>supported(z,p));o.sup=sup;o.cov=o.sm.pts.map(p=>coverOf(z,p));
  const un=sup.filter(v=>!v).length;o.A0=un*o.sm.cell;
  for(let k=z.base>.01&&un>0?0:1;k<=z.ns;k++){const roof=k===z.ns,slab=roof?rd:fd;o.lv.push({k,y:lvY(z,k),roof,slab,t:roof&&o.above?0:dispT(slab),mem:[]})}
+ {const E=EL();for(let i=0;i<o.lv.length;i++){const L=o.lv[i],prev=i?o.lv[i-1].y:-1e9;L.zb=o.zb.filter(b=>b.s==null||(E[b.s+1]>prev+.01&&E[b.s+1]<=L.y+.01));if(L.k===0&&!L.zb.length)L.zb=o.zb.filter(b=>b.s===z.s0);L.sm=o.useB?samples(z,zc,L.zb):o.sm}}
  o.hAb=o.above?(ty==="grid"?o.gd:Math.max(.8,Lmax/10)):0;
  return o;
 }
@@ -629,10 +654,10 @@ function computeAll(over={}){
  const cl=(id,y,t)=>{let m=CL.get(id);if(!m)CL.set(id,m=new Map());const k=y.toFixed(3);let e=m.get(k);if(!e)m.set(k,e={y,g1:0,g2:0,q:0,t:0});e.t=Math.max(e.t,t);return e};
  for(const o of zr){if(o.err)continue;const sm=o.sm,a=sm.cell;
   for(const L of o.lv){
-   if(o.useB)for(const b of o.zb){const k=b.id+"@"+L.y.toFixed(3);if(!BL.has(k))BL.set(k,{owner:o.id,g1:0,g2:0,q:0,qp:0})}
+   if(o.useB)for(const b of L.zb){const k=b.id+"@"+L.y.toFixed(3);if(!BL.has(k))BL.set(k,{owner:o.id,g1:0,g2:0,q:0,qp:0})}
    L.A=0;
    for(let i=0;i<sm.pts.length;i++){const c=loadAt(o,L,i);if(!c)continue;L.A+=a;
-    if(o.useB&&sm.bi[i]>=0){const e=BL.get(o.zb[sm.bi[i]].id+"@"+L.y.toFixed(3));e.g1+=c.g1*a;e.g2+=c.g2*a;e.q+=c.q*a;e.qp+=(c.g1+c.g2+c.ps*c.q)*a}
+    if(o.useB&&L.sm.bi[i]>=0){const e=BL.get(L.zb[L.sm.bi[i]].id+"@"+L.y.toFixed(3));e.g1+=c.g1*a;e.g2+=c.g2*a;e.q+=c.q*a;e.qp+=(c.g1+c.g2+c.ps*c.q)*a}
     if(sm.ci[i]>=0){const e=cl(o.zc[sm.ci[i]].id,L.y,L.t);e.g1+=c.g1*a;e.g2+=c.g2*a;e.q+=c.q*a}}
   }
  }
@@ -648,9 +673,9 @@ function computeAll(over={}){
    const zo=vis.find(o=>o.z.base<=y0+.05&&top(o.z)>=L.y-.05)||ow,sm=zo.fm,ss=csOf(sm,zo.z.cs);
    segs.push({y0,y1:t1,yl:L.y,N:NS,NEd:NE,mat:sm,zid:zo.id,res:designColumn(sm,ss,Math.max(t1-y0,.5),NE)});y0=L.y}
   if(!segs.length){cols.push({c,orphan:true});continue}
-  cols.push({c,segs,mat:segs[0].mat,sh,own:ow,draw,tree:ow.ty==="tree"});
+  const fB=(c.from||0)<.01?Math.ceil(Math.sqrt(Math.max(segs[0].N/150,1.2))*10)/10:0;cols.push({c,segs,mat:segs[0].mat,sh,own:ow,draw,tree:ow.ty==="tree",fB});
   if(draw)for(const s of segs){const m=s.mat,k=m==="steel"?"steel":m==="timber"?"glulam":"rc";item(CAT[k][0],CAT[k][1],(m==="steel"?s.res.kg:s.res.vol)*(s.y1-s.y0),R[k],m,s.zid)}
-  if((c.from||0)<.01)item(CAT.found[0],"m³",Math.max(segs[0].N/150,1.2)*.6,R.found,"rc",ow.id);
+  if((c.from||0)<.01)item(CAT.found[0],"m³",fB*fB*.6,R.found,"rc",ow.id);
  }
  for(const o of zr)ledger.push(...o.ledger);
  const ex={};for(const l of ledger)if(PCTG[l.grp])ex[l.zid]=(ex[l.zid]||0)+l.cost*PCTG[l.grp];
@@ -669,7 +694,7 @@ function design(o,BL,cl){
   if(!o.useB)continue;
   if((ty==="wall"||ty==="vier")&&L.k===ns-1)continue;
   const kind=L.roof?ty:(ty==="clt"?"clt":"beam");
-  for(const b of o.zb){const e=BL.get(b.id+"@"+L.y.toFixed(3));if(!e||e.owner!==o.id)continue;
+  for(const b of L.zb){const e=BL.get(b.id+"@"+L.y.toFixed(3));if(!e||e.owner!==o.id)continue;
    let g1=e.g1/b.L,g2=e.g2/b.L,q=e.q/b.L,qp=e.qp/b.L;
    if(L.roof&&(ty==="wall"||ty==="vier")){const e2=BL.get(b.id+"@"+lvY(z,ns-1).toFixed(3));if(e2&&e2.owner===o.id){g1+=e2.g1/b.L;g2+=e2.g2/b.L;q+=e2.q/b.L;qp+=e2.qp/b.L}}
    const m=member(o,kind,b,Math.max(g1,.05),g2,q,L);m.qp=qp+(m.sw||0);L.mem.push(m);
@@ -742,7 +767,7 @@ function solveMap(o,L){
  const x=new Float64Array(N);for(let i=N-1;i>=0;i--){let v=y[i];const e=Math.min(N-1,i+bw);for(let k=i+1;k<=e;k++)v-=K[i*W+k-i]*x[k];x[i]=v/K[i*W]}
  let wmax=0,at2=null,rmax=0,atR=null;const lim=S.lim;
  const res=nd.map((n,k)=>{const w=-x[3*k]*1000;let dm=1e9;for(const s of supP)dm=Math.min(dm,Math.hypot(s[0]-n.x,s[1]-n.y));const dl=Math.max(2*dm,.5)*1000/lim,r=Math.max(0,w)/dl;
-  if(w>wmax){wmax=w;at2=n}if(r>rmax){rmax=r;atR=n}return{x:n.x,y:n.y,w,r,fix:n.fix}});
+  if(w>wmax){wmax=w;at2=n}if(r>rmax){rmax=r;atR=n}return{x:n.x,y:n.y,w,r,dl,fix:n.fix}});
  return{zid:z.id,name:z.name,y:L.y,roof:L.roof,sx,sy,nodes:res,wmax,at:at2,rmax,atR,bad:wmax>2000||!supP.length,dir:Dr<1?dir:"two-way",above:L.roof&&o.above?o.hAb+.12:0};
 }
 function solveAll(){
@@ -764,7 +789,7 @@ function fitPlan(){
  const w=Math.max(x1-x0,6)*1.16,h=Math.max(y1-y0,6)*1.16,s=Math.max(w/W,h/H);VB.w=W*s;VB.h=H*s;VB.x=(x0+x1)/2-VB.w/2;VB.y=(y0+y1)/2-VB.h/2;renderPlan();
 }
 function zoom(f,c){const W=svg.clientWidth,H=svg.clientHeight;c=c||[VB.x+VB.w/2,VB.y+VB.h/2];const nw=Math.min(800,Math.max(3,VB.w*f));const k=nw/VB.w;VB.x=c[0]-(c[0]-VB.x)*k;VB.y=c[1]-(c[1]-VB.y)*k;VB.w=nw;VB.h=nw*H/W;renderPlan()}
-const PDEFS=`<defs><pattern id="p-timber" width="2" height=".6" patternUnits="userSpaceOnUse"><path d="M0,.3 q.5,-.18 1,0 t1,0" fill="none" stroke="currentColor" stroke-width=".05"/></pattern><pattern id="p-rc" width=".7" height=".7" patternUnits="userSpaceOnUse"><circle cx=".2" cy=".2" r=".07" fill="currentColor"/><circle cx=".55" cy=".5" r=".05" fill="currentColor"/></pattern><pattern id="p-steel" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0V.6" stroke="currentColor" stroke-width=".05"/></pattern><pattern id="p-ov" width=".35" height=".35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0V.35" stroke="#fff" stroke-width=".09"/></pattern></defs>`;
+const PDEFS=`<defs><pattern id="p-timber" width="2" height=".6" patternUnits="userSpaceOnUse"><path d="M0,.3 q.5,-.18 1,0 t1,0" fill="none" stroke="currentColor" stroke-width=".05"/></pattern><pattern id="p-rc" width=".7" height=".7" patternUnits="userSpaceOnUse"><circle cx=".2" cy=".2" r=".07" fill="currentColor"/><circle cx=".55" cy=".5" r=".05" fill="currentColor"/></pattern><pattern id="p-steel" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0V.6" stroke="currentColor" stroke-width=".05"/></pattern><pattern id="p-ov" width=".35" height=".35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0V.35" stroke="#dc3c3d" stroke-width=".08"/></pattern></defs>`;
 const SNAP=()=>+S.snapv||0;
 function snapP(p,noCols){const tol=12/ppm();
  if(draft.length>2&&Math.hypot(draft[0][0]-p[0],draft[0][1]-p[1])<tol)return draft[0];
@@ -772,9 +797,9 @@ function snapP(p,noCols){const tol=12/ppm();
  for(const z of S.zones)for(const v of z.pts)if(Math.hypot(v[0]-p[0],v[1]-p[1])<tol)return[v[0],v[1]];
  const s=SNAP();return s?[+(Math.round(p[0]/s)*s).toFixed(3),+(Math.round(p[1]/s)*s).toFixed(3)]:[+p[0].toFixed(2),+p[1].toFixed(2)];
 }
-const lvlY=()=>S.lvl==="all"?null:+S.lvl;
+const lvlY=()=>S.act<0?null:EL()[S.act];
 const zoneOn=(z,y)=>y==null||(z.base<=y+.01&&y<top(z)-.01);
-const colOn=(c,y)=>y==null||((c.from||0)<=y+.01&&S.zones.some(z=>zoneOn(z,y)&&inZone([c.x,c.y],z)));
+const colOn=(c,y)=>y==null||((c.from||0)<=y+.01&&(c.top==null||c.top>y+.01)&&S.zones.some(z=>zoneOn(z,y)&&inZone([c.x,c.y],z)));
 function renderPlan(){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!S)return;VB.h=VB.w*H/W;const k=W/VB.w,px=n=>n/k,ly=lvlY();
  const o=[PDEFS,`<style>#plan .lbl{stroke-width:${px(3)}px}</style>`];
@@ -785,18 +810,19 @@ function renderPlan(){
  for(const z of S.zones){if(z.pts.length<3)continue;const sel=S.zid===z.id,on=zoneOn(z,ly);o.push(`<polygon class="zf${sel?" sel":""}${on?"":" off"}" data-k="zone" data-id="${z.id}" points="${z.pts.map(p=>p.join(",")).join(" ")}" fill="url(#p-${z.ty==="plate"?"rc":z.ty==="clt"?"timber":z.mat})" style="color:var(--ink)"/>`)}
  // heat map
  let leg="";
- if(MAPR&&MAPR.length){const wm=Math.max(...MAPR.map(r=>r.wmax),1e-6),g=[`<g class="hm">`];
-  for(const r of MAPR){if(r.bad)continue;for(const n of r.nodes){const v=Math.round(255-225*Math.max(0,n.w)/wm);g.push(`<rect x="${n.x-r.sx/2}" y="${n.y-r.sy/2}" width="${r.sx}" height="${r.sy}" fill="rgb(${v},${v},${v})" opacity=".85"/>`);if(n.r>1)g.push(`<rect x="${n.x-r.sx/2}" y="${n.y-r.sy/2}" width="${r.sx}" height="${r.sy}" fill="url(#p-ov)"/>`)}
+ const MV=MAPR&&MAPR.filter(mapVis);if(MV&&MV.length){const wm=Math.max(...MV.map(r=>r.wmax),1e-6),g=[`<g class="hm">`];
+  for(const r of MV){if(r.bad)continue;for(const n of r.nodes){g.push(`<rect x="${n.x-r.sx/2}" y="${n.y-r.sy/2}" width="${r.sx+.01}" height="${r.sy+.01}" fill="${hcol(Math.max(0,n.w)/wm)}" opacity=".9"/>`);if(n.r>1)g.push(`<rect x="${n.x-r.sx/2}" y="${n.y-r.sy/2}" width="${r.sx}" height="${r.sy}" fill="url(#p-ov)"/>`)}
    if(r.at){const a=r.at,s=px(7);g.push(`<path class="hmx" d="M${a.x-s},${a.y-s}L${a.x+s},${a.y+s}M${a.x-s},${a.y+s}L${a.x+s},${a.y-s}"/><text class="lbl" font-size="${px(12)}" x="${a.x+s*1.4}" y="${a.y-s}">${nf.format(r.wmax)} mm</text>`)}}
   g.push("</g>");o.push(g.join(""));
-  leg=`<b>Deflection, long-term</b><i></i><span style="display:flex;justify-content:space-between"><span>0</span><span>${nf.format(wm)} mm</span></span>Hatched: over the limit L/${S.lim}. ✕ largest value.`}
+  leg=`<b>Deflection, long-term</b><i style="background:linear-gradient(90deg,${RAMP().join(",")})"></i><span style="display:flex;justify-content:space-between"><span>0</span><span>${nf.format(wm)} mm</span></span><span class="ovsw"></span> Red hatching: over the limit L/${S.lim}. ✕ largest value.<br><span id="hmv">Point at the map to read a value.</span>`}
  $("legend").innerHTML=leg;
  const cm=new Map(S.cols.map(c=>[c.id,c])),zs=S.zones.find(z=>z.id===S.zid);
- for(const b of S.beams){const a=cm.get(b.a),c=cm.get(b.b);if(!a||!c)continue;const sel=S.sel&&S.sel.t==="beam"&&S.sel.id===b.id,mid=[(a.x+c.x)/2,(a.y+c.y)/2],on=ly==null||S.zones.some(z=>zoneOn(z,ly)&&inZone(mid,z));
+ for(const b of S.beams){const a=cm.get(b.a),c=cm.get(b.b);if(!a||!c)continue;const sel=S.sel&&S.sel.t==="beam"&&S.sel.id===b.id,mid=[(a.x+c.x)/2,(a.y+c.y)/2],on=ly==null||((b.s==null||b.s===S.act)&&S.zones.some(z=>zoneOn(z,ly)&&inZone(mid,z)));
   o.push(`<line class="bm${sel?" sel":""}${on?"":" off"}" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/><line class="hit" data-k="beam" data-id="${b.id}" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/>`);
   if((sel||(zs&&inZone(mid,zs)))&&k>12){const L=Math.hypot(c.x-a.x,c.y-a.y),ang=Math.atan2(c.y-a.y,c.x-a.x)*180/Math.PI,ag=ang>90||ang<-90?ang+180:ang;o.push(`<text class="lbl" font-size="${px(11.5)}" text-anchor="middle" transform="translate(${mid[0]},${mid[1]}) rotate(${ag}) translate(0,${-px(6)})">${n1(L)} m</text>`)}}
- for(const z of S.zones){if(z.pts.length<3||!zoneOn(z,ly))continue;const c=cent(z.pts);if(ly==null&&z.base>0)c[1]-=px(36);o.push(`<text class="lbl" font-size="${fs}" x="${c[0]}" y="${c[1]}" text-anchor="middle">${esc(z.name)}</text><text class="lbl" font-size="${px(11.5)}" x="${c[0]}" y="${c[1]+px(15)}" text-anchor="middle">${esc(TYN[z.ty])}, ${z.ns} storey${z.ns>1?"s":""}${z.base>0?` from +${n2(z.base)}`:""}</text>`)}
+ for(const z of S.zones){if(z.pts.length<3||!zoneOn(z,ly))continue;const c=cent(z.pts);if(ly==null&&z.base>0)c[1]-=px(36);o.push(`<text class="lbl" font-size="${fs}" x="${c[0]}" y="${c[1]}" text-anchor="middle">${esc(z.name)}</text><text class="lbl" font-size="${px(11.5)}" x="${c[0]}" y="${c[1]+px(15)}" text-anchor="middle">${esc(TYN[z.ty])}, ${stLab(z)}</text>`)}
  const cs=px(10);
+ if(RES&&(ly==null||S.act===0))for(const r of RES.cols)if(r.fB&&r.draw)o.push(`<rect class="fnd" x="${r.c.x-r.fB/2}" y="${r.c.y-r.fB/2}" width="${r.fB}" height="${r.fB}"/>`);
  for(const c of S.cols){const sel=S.sel&&S.sel.t==="col"&&S.sel.id===c.id||bStart===c.id;o.push(`<rect class="cl${sel?" sel":""}${colOn(c,ly)?"":" off"}" data-k="col" data-id="${c.id}" x="${c.x-cs/2}" y="${c.y-cs/2}" width="${cs}" height="${cs}"/>`)}
  if(zs&&tool==="select")zs.pts.forEach((p,i)=>o.push(`<circle class="vx" data-k="vx" data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="${px(5)}"/>`));
  if(tool==="zone"&&draft.length){const pts=[...draft,...(ptr?[snapP(ptr,true)]:[])];o.push(`<polyline class="dr" points="${pts.map(p=>p.join(",")).join(" ")}"/>`);draft.forEach(p=>o.push(`<circle class="vx" cx="${p[0]}" cy="${p[1]}" r="${px(4)}"/>`))}
@@ -807,7 +833,7 @@ function renderPlan(){
 }
 const HINT={erase:"Click a column, beam or zone to erase it. Erasing a column also erases its beams. Undo brings it back.",select:"Click a zone, beam or column to select it. Drag columns or zone corners to move them, drag empty space to pan, use the wheel to zoom. Delete removes the selection.",col:"Click to place a column. It snaps to corners, other columns and the snap grid. With one storey shown, the new column starts at that storey.",beam:"Click a column, then the next one: each click adds a beam and continues from there. Esc stops.",zone:"Click the corners of a zone. Click the first corner again, or double-click, to close it. With one storey shown, the zone starts at that storey.",scale:"Click two points on the image whose distance you know, then type that distance in the panel."};
 function setTool(t){tool=t;$("t-"+t).checked=true;draft=[];bStart=null;scP=[];$("scbox").hidden=true;$("hint").textContent=HINT[t];svg.style.cursor=t==="select"?"default":"crosshair";if(V.rd)V.rd.domElement.classList.toggle("pick",t!=="select");renderPlan();build3()}
-function snapS(){return{zones:JSON.parse(JSON.stringify(S.zones)),cols:S.cols.map(c=>({...c})),beams:S.beams.map(b=>({...b})),nid:S.nid,img:S.img?{...S.img}:null,zid:S.zid}}
+function snapS(){return{st:S.st.slice(),act:S.act,zones:JSON.parse(JSON.stringify(S.zones)),cols:S.cols.map(c=>({...c})),beams:S.beams.map(b=>({...b})),nid:S.nid,img:S.img?{...S.img}:null,zid:S.zid}}
 function push(){hist.push(snapS());if(hist.length>80)hist.shift()}
 function undo(){const h=hist.pop();if(!h){toast("Nothing to undo");return}Object.assign(S,h);S.sel=null;fillZ();recompute()}
 function selZoneAt(p){const ly=lvlY();const z=S.zones.find(z=>zoneOn(z,ly)&&inZone(p,z,.01))||S.zones.find(z=>inZone(p,z,.01));if(z)S.zid=z.id}
@@ -827,15 +853,18 @@ function act(p,kd,id){
  if(tool==="erase"){if(!kd||kd==="vx"){toast("Click a column, beam or zone to erase it");return}S.sel={t:kd,id};delSel();return}
  if(tool==="select"){if(kd&&kd!=="vx"){S.sel={t:kd,id};if(kd==="zone")S.zid=id;else if(p)selZoneAt(p)}else S.sel=null;fillZ();recompute();return}
  if(!p)return;
- if(tool==="col"){if(kd==="col"){S.sel={t:"col",id};fillZ();refresh();return}const q=snapP(p,true),dup=S.cols.find(c=>Math.hypot(c.x-q[0],c.y-q[1])<.05);if(dup){S.sel={t:"col",id:dup.id};fillZ();refresh();toast("A column is already here: it is selected");return}push();const ly=lvlY(),c={id:S.nid++,x:q[0],y:q[1],from:ly&&ly>0?ly:0};S.cols.push(c);S.sel={t:"col",id:c.id};fillZ();recompute();return}
+ if(tool==="col"){if(kd==="col"){S.sel={t:"col",id};fillZ();refresh();return}const q=snapP(p,true),dup=S.cols.find(c=>Math.hypot(c.x-q[0],c.y-q[1])<.05);if(dup){S.sel={t:"col",id:dup.id};fillZ();refresh();toast("A column is already here: it is selected");return}push();const c={id:S.nid++,x:q[0],y:q[1],s0:Math.max(0,S.act)};S.cols.push(c);S.sel={t:"col",id:c.id};fillZ();recompute();return}
  if(tool==="beam"){if(kd!=="col"){bStart=null;refresh();toast("Start and end a beam on a column");return}
-  if(bStart&&bStart!==id&&!S.beams.some(b=>(b.a===bStart&&b.b===id)||(b.a===id&&b.b===bStart))){push();S.beams.push({id:S.nid++,a:bStart,b:id});bStart=id;recompute();return}
+  if(bStart&&bStart!==id&&!S.beams.some(b=>((b.a===bStart&&b.b===id)||(b.a===id&&b.b===bStart))&&(b.s==null||S.act<0||b.s===S.act))){push();S.beams.push({id:S.nid++,a:bStart,b:id,s:S.act<0?null:S.act});bStart=id;recompute();return}
   bStart=id;refresh();return}
  if(tool==="zone"){const q=snapP(p,false);if(draft.length>2&&q===draft[0]){closeZone();return}draft.push(q);refresh();return}
  if(tool==="scale"){scP.push(p);if(scP.length===2){$("scbox").hidden=false;$("sdist").focus();$("scinfo").textContent=`Measured ${n1(Math.hypot(scP[1][0]-scP[0][0],scP[1][1]-scP[0][1]))} m on the image. Type the real distance and apply.`}if(scP.length>2)scP=[p];renderPlan()}
 }
 function refresh(){renderPlan();build3()}
-svg.addEventListener("pointermove",e=>{ptr=toM(e);
+const mapVis=r=>{if(S.act<0)return true;const E=EL();return r.y>E[S.act]+.01&&r.y<=E[S.act+1]+.01};
+function hmRead(p){const el=$("hmv");if(!el)return;let best=null,bd=1e9,rz=null;for(const r of MAPR){if(r.bad||!mapVis(r))continue;for(const n of r.nodes){const d=Math.abs(n.x-p[0])/r.sx+Math.abs(n.y-p[1])/r.sy;if(d<bd){bd=d;best=n;rz=r}}}
+ el.textContent=best&&bd<1.2?`Here: ${nf.format(Math.max(0,best.w))} mm, allowed ${nf.format(best.dl)} mm (${rz.name}, +${n2(rz.y)})`:"Point at the map to read a value."}
+svg.addEventListener("pointermove",e=>{ptr=toM(e);if(MAPR&&MAPR.length)hmRead(ptr);
  if(drag){if(drag.t==="pan"){const r=svg.getBoundingClientRect(),dx=(e.clientX-drag.c[0])/r.width*VB.w,dy=(e.clientY-drag.c[1])/r.height*VB.h;if(Math.abs(dx)+Math.abs(dy)>0)drag.moved=true;VB.x=drag.v.x-dx;VB.y=drag.v.y-dy;renderPlan();return}
   if(!drag.moved){push();drag.moved=true}
   if(drag.t==="col"){const c=S.cols.find(c=>c.id===drag.id),q=snapP(ptr,true);if(c){c.x=q[0];c.y=q[1]}}
@@ -847,7 +876,7 @@ svg.addEventListener("pointerup",()=>{if(drag&&drag.moved&&drag.t!=="pan"){fillZ
 svg.addEventListener("pointerleave",()=>{ptr=null;if(tool!=="select")renderPlan()});
 svg.addEventListener("dblclick",e=>{if(tool==="zone"&&draft.length>2){e.preventDefault();closeZone()}});
 svg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,toM(e))},{passive:false});
-function newZone(pts,name){const cur=S.zones.find(z=>z.id===S.zid)||ZDEF,ly=lvlY();return fixZone({...cur,id:S.nid++,name,pts,base:ly!=null?ly:0,g2:cur.g2,g2f:cur.g2f})}
+function newZone(pts,name){const cur=S.zones.find(z=>z.id===S.zid)||ZDEF,ly=lvlY();return fixZone({...cur,id:S.nid++,name,pts,s0:Math.max(0,S.act),n:S.act<0?S.st.length:1,tall:false,g2:cur.g2,g2f:cur.g2f})}
 function closeZone(){
  const pts=draft.filter((p,i)=>i===0||Math.hypot(p[0]-draft[i-1][0],p[1]-draft[i-1][1])>.05);draft=[];if(pts.length<3){refresh();return}
  push();const z=newZone(pts,`Zone ${S.zones.length+1}`);S.zones.push(z);S.zid=z.id;S.sel={t:"zone",id:z.id};fillZ();recompute();toast("Zone added. Place columns and beams inside it.");
@@ -857,14 +886,14 @@ function delSel(){const s=S.sel;if(!s){toast("Select something first");return}pu
  if(s.t==="beam")S.beams=S.beams.filter(b=>b.id!==s.id);
  if(s.t==="zone"){S.zones=S.zones.filter(z=>z.id!==s.id);S.zid=S.zones[0]?.id??null}
  S.sel=null;fillZ();recompute()}
-function connect(){const z=S.zones.find(z=>z.id===S.zid);const cs=S.cols.filter(c=>!z||inZone([c.x,c.y],z));push();let n=0;
+function connect(){const z=S.zones.find(z=>z.id===S.zid);const cs=S.cols.filter(c=>(!z||inZone([c.x,c.y],z))&&colOn(c,lvlY()));push();let n=0;
  for(const c of cs)for(const ang of [0,90,180,270]){let best=null,bd=1e9;for(const d of cs){if(d===c)continue;const dx=d.x-c.x,dy=d.y-c.y,L=Math.hypot(dx,dy),a=Math.atan2(dy,dx)*180/Math.PI,da=Math.abs(((a-ang+540)%360)-180);if(da<=40&&L<bd){bd=L;best=d}}
-  if(best&&!S.beams.some(b=>(b.a===c.id&&b.b===best.id)||(b.a===best.id&&b.b===c.id))&&(!z||inZone([(c.x+best.x)/2,(c.y+best.y)/2],z))){S.beams.push({id:S.nid++,a:c.id,b:best.id});n++}}
+  if(best&&!S.beams.some(b=>((b.a===c.id&&b.b===best.id)||(b.a===best.id&&b.b===c.id))&&(b.s==null||S.act<0||b.s===S.act))&&(!z||inZone([(c.x+best.x)/2,(c.y+best.y)/2],z))){S.beams.push({id:S.nid++,a:c.id,b:best.id,s:S.act<0?null:S.act});n++}}
  if(!n)hist.pop();toast(n?`${n} beams added${z?" in "+z.name:""}`:"No new beams: the columns are already connected");recompute()}
 function addGrid(){const L=+$("gL").value||8,B=+$("gB").value||5,nx=Math.max(1,Math.min(20,+$("gnx").value|0)),ny=Math.max(1,Math.min(10,+$("gny").value|0));push();
  const P=[...S.zones.flatMap(z=>z.pts),...S.cols.map(c=>[c.x,c.y])],x0=P.length?Math.max(...P.map(p=>p[0]))+4:0,y0=P.length?Math.min(...P.map(p=>p[1])):0,ids=[],ly=lvlY();
- for(let i=0;i<=nx;i++){ids[i]=[];for(let j=0;j<=ny;j++){const c={id:S.nid++,x:x0+i*B,y:y0+j*L,from:ly&&ly>0?ly:0};S.cols.push(c);ids[i][j]=c.id}}
- for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){if(i<nx)S.beams.push({id:S.nid++,a:ids[i][j],b:ids[i+1][j]});if(j<ny)S.beams.push({id:S.nid++,a:ids[i][j],b:ids[i][j+1]})}
+ for(let i=0;i<=nx;i++){ids[i]=[];for(let j=0;j<=ny;j++){const c={id:S.nid++,x:x0+i*B,y:y0+j*L,s0:Math.max(0,S.act)};S.cols.push(c);ids[i][j]=c.id}}
+ for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){const bs=S.act<0?null:S.act;if(i<nx)S.beams.push({id:S.nid++,a:ids[i][j],b:ids[i+1][j],s:bs});if(j<ny)S.beams.push({id:S.nid++,a:ids[i][j],b:ids[i][j+1],s:bs})}
  const z=newZone([[x0,y0],[x0+nx*B,y0],[x0+nx*B,y0+ny*L],[x0,y0+ny*L]],`Grid ${n1(L)} × ${n1(B)} m`);S.zones.push(z);S.zid=z.id;fillZ();recompute();fitPlan()}
 $("imgf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
  const m=Math.min(1,1800/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*m);cv.height=Math.round(im.height*m);const x=cv.getContext("2d");x.filter="grayscale(1)";x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
@@ -890,9 +919,9 @@ $("zrs").innerHTML=Object.entries(SLABN).filter(([k])=>k!=="cltj").map(([k,n])=>
 $("zfs").innerHTML=Object.entries(SLABN).filter(([k])=>k!=="trap"&&k!=="cltj").map(([k,n])=>opt(k,n)).join("");
 function fillZ(){const z=S.zones.find(z=>z.id===S.zid);$("znone").hidden=!!z;$("zform").hidden=!z;
  const c=S.sel&&S.sel.t==="col"?S.cols.find(c=>c.id===S.sel.id):null;$("cform").hidden=!c;
- if(c){$("cx").value=c.x;$("cy").value=c.y;$("cfrom").value=c.from||0;const r=RES&&RES.cols.find(x=>x.c===c);$("cnote").textContent=r&&!r.orphan?`${r.segs.length} storey${r.segs.length>1?"s":""}, ${r.segs[0].res.n}${unitOf(r.mat)} at the bottom, ${nf.format(r.segs[0].NEd)} kN design load.${(c.from||0)>0?" It stands on the floor below: check that beam or slab for this point load.":""}`:"Not inside any zone yet."}
+ if(c){$("cx").value=c.x;$("cy").value=c.y;$("cfrom").innerHTML=S.st.map((h,i)=>opt(i,stName(i))).join("");$("cfrom").value=String(c.s0);{const E=EL();let h=opt("","As high as the zones above");for(let i=c.s0+1;i<=S.st.length;i++)h+=opt(i,`Top of storey ${i}, +${n2(E[i])}`);$("ctop").innerHTML=h;$("ctop").value=c.s1==null?"":String(c.s1)}const r=RES&&RES.cols.find(x=>x.c===c);$("cnote").textContent=r&&!r.orphan?`${r.segs.length} storey${r.segs.length>1?"s":""}, ${r.segs[0].res.n}${unitOf(r.mat)} at the bottom, ${nf.format(r.segs[0].NEd)} kN design load.${(c.from||0)>0?" It stands on the floor below: check that beam or slab for this point load.":""}`:"Not inside any zone yet."}
  if(!z)return;
- $("zname").value=z.name;$("zm-"+z.mat).checked=true;$("zty").value=z.ty;$("zns").value=String(z.ns);$("zH").value=z.H;$("zbase").value=z.base;
+ $("zname").value=z.name;$("zm-"+z.mat).checked=true;$("zty").value=z.ty;$("zs0").innerHTML=S.st.map((h,i)=>opt(i,stName(i))).join("");$("zs0").value=String(z.s0);$("zn").innerHTML=Array.from({length:S.st.length-z.s0},(_,i)=>opt(i+1,String(i+1))).join("");$("zn").value=String(Math.min(z.n,S.st.length-z.s0));$("ztall").checked=!!z.tall;$("ztall").disabled=z.n<2;
  $("zbs").innerHTML=SHAPES[z.mat].b.map(s=>opt(s[0],s[1])).join("");$("zbs").value=z.bs;
  $("zcs").innerHTML=SHAPES[z.mat].c.map(s=>opt(s[0],s[1])).join("");$("zcs").value=z.cs;
  $("zrp").value=z.rp;$("zg2").value=z.g2;$("zqr").value=String(z.qr);$("zrs").value=z.rs;
@@ -903,8 +932,7 @@ $("zform").addEventListener("input",e=>{const z=S.zones.find(z=>z.id===S.zid);if
  const rng=(a,b)=>num>=a&&num<=b;
  switch(t.id||t.name){
   case"zmat":z.mat=v;z.bs=bsOf(v,"");z.cs=csOf(v,"");fillZ();break;
-  case"zname":z.name=v||"Zone";break;case"zty":z.ty=v;break;case"zns":z.ns=num;break;
-  case"zH":if(!rng(2.4,12))return;z.H=num;break;case"zbase":if(!rng(0,60))return;z.base=num;break;
+  case"zname":z.name=v||"Zone";break;case"zty":z.ty=v;break;case"zs0":z.s0=num;z.n=Math.min(z.n,S.st.length-num);fillZ();break;case"zn":z.n=num;if(num<2)z.tall=false;fillZ();break;case"ztall":z.tall=t.checked;break;
   case"zbs":z.bs=v;break;case"zcs":z.cs=v;break;
   case"zrp":z.rp=v;z.g2=+sumW([...ROOF[v].L,...ROOF[v].B]).toFixed(2);$("zg2").value=z.g2;break;
   case"zg2":if(!rng(0,15))return;z.g2=num;break;case"zqr":z.qr=num;break;case"zrs":z.rs=v;break;
@@ -915,18 +943,22 @@ $("zform").addEventListener("input",e=>{const z=S.zones.find(z=>z.id===S.zid);if
  schedule()});
 $("zform").addEventListener("change",()=>{zPushed=false});
 $("cform").addEventListener("change",e=>{const c=S.sel&&S.sel.t==="col"?S.cols.find(c=>c.id===S.sel.id):null;if(!c)return;const v=+e.target.value;if(!isFinite(v))return;push();
- if(e.target.id==="cx")c.x=v;if(e.target.id==="cy")c.y=v;if(e.target.id==="cfrom")c.from=Math.max(0,v);recompute()});
+ if(e.target.id==="cx")c.x=v;if(e.target.id==="cy")c.y=v;if(e.target.id==="cfrom"){c.s0=v;if(c.s1!=null&&c.s1<=v)c.s1=null}if(e.target.id==="ctop")c.s1=e.target.value===""?null:v;fillZ();recompute()});
 $("sn").addEventListener("change",e=>{S.snow=+e.target.value;schedule()});
 $("lim").addEventListener("change",e=>{S.lim=+e.target.value;schedule()});
 $("snapv").addEventListener("change",e=>{S.snapv=+e.target.value;renderPlan();save()});
-$("lvl").addEventListener("change",e=>{S.lvl=e.target.value;renderPlan();save()});
+$("sbar").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;S.act=+b.dataset.st;draft=[];bStart=null;fillStoreys();renderPlan();build3();save()});
+$("nst").addEventListener("change",e=>{const N=+e.target.value;push();while(S.st.length<N)S.st.push(S.st[S.st.length-1]||3.4);S.st.length=N;fillZ();recompute()});
+$("sth").addEventListener("change",e=>{const i=+e.target.dataset.i,v=+e.target.value;if(!(v>=2.4&&v<=12)){e.target.value=S.st[i];toast("A storey is 2.4 to 12 m tall");return}push();S.st[i]=v;recompute()});
+$("copyup").addEventListener("click",()=>{const k=S.act;if(k<0){toast("Pick a storey first with the buttons above the plan");return}if(k>=S.st.length-1){toast("This is the top storey: add a storey first");return}
+ const zs=S.zones.filter(z=>z.s0+z.n-1===k&&!z.tall),bs=S.beams.filter(b=>b.s===k);if(!zs.length&&!bs.length){toast("Nothing is drawn on this storey yet");return}push();
+ for(const z of zs){const c=fixZone({...JSON.parse(JSON.stringify(z)),id:S.nid++,name:z.name.replace(/ \(storey \d+\)$/,"")+` (storey ${k+2})`,s0:k+1,n:1,tall:false});S.zones.push(c)}
+ for(const b of bs)S.beams.push({id:S.nid++,a:b.a,b:b.b,s:k+1});S.act=k+1;fillZ();recompute();toast(`Copied to storey ${k+2}. Change what differs there.`)});
 $("map").addEventListener("change",e=>{S.map=e.target.value;recompute()});
-function levelsList(){const s=new Set();for(const z of S.zones)for(let k=0;k<z.ns;k++)s.add(yk(lvY(z,k)));return[...s].map(Number).sort((a,b)=>a-b)}
-function fillLevels(){const ls=levelsList(),up=new Set();for(const z of S.zones)for(let k=1;k<=z.ns;k++)up.add(yk(lvY(z,k)));
- $("lvl").innerHTML=opt("all","All storeys")+ls.map(y=>opt(yk(y),y<.01?"Ground ±0.00":`Floor +${n2(y)} m`)).join("");$("lvl").value=[...$("lvl").options].some(o=>o.value===String(S.lvl))?String(S.lvl):"all";S.lvl=$("lvl").value;
- $("lvls").innerHTML=[0,...up].map(y=>`<option value="${y}">`).join("");
- const ys=[...up].map(Number).sort((a,b)=>a-b);
- $("map").innerHTML=opt("off","Off")+opt("roofs","Every roof")+ys.map(y=>opt(yk(y),`Level +${n2(y)} m`)).join("");$("map").value=[...$("map").options].some(o=>o.value===String(S.map))?String(S.map):"off";S.map=$("map").value}
+function fillStoreys(){const E=EL(),N=S.st.length;$("nst").value=String(N);
+ if($("sth").children.length!==N||![...$("sth").querySelectorAll("input")].some(i=>i===document.activeElement))$("sth").innerHTML=S.st.map((h,i)=>`<label class="lab">Storey ${i+1}<input type="number" data-i="${i}" min="2.4" max="12" step="0.1" value="${h}"></label>`).join("");
+ $("sbar").innerHTML=`<b>Storey</b><button type="button" data-st="-1" class="${S.act<0?"on":""}">All</button>`+S.st.map((h,i)=>`<button type="button" data-st="${i}" class="${S.act===i?"on":""}" title="+${n2(E[i])} to +${n2(E[i+1])} m" aria-pressed="${S.act===i}">${i+1}</button>`).join("");
+ $("map").innerHTML=opt("off","Off")+opt("roofs","Every roof")+E.slice(1).map((y,i)=>opt(yk(y),`Ceiling of storey ${i+1}, +${n2(y)} m`)).join("");$("map").value=[...$("map").options].some(o=>o.value===String(S.map))?String(S.map):"off";S.map=$("map").value}
 
 /* ---------- 3D ---------- */
 const V={ok:false,view:"axo",ext:"",showRoof:false,tag:false,roofs:[]};
@@ -951,9 +983,13 @@ function init3D(){
 }
 const camA=()=>V.view==="axo"?V.cam:V.oc;
 function pick3(e){const r=V.rd.domElement.getBoundingClientRect();V.ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camA());
- const h=V.ray.intersectObjects(V.root.children,false).find(h=>h.object.visible&&h.object.isMesh&&"pk"in h.object.userData);
+ const h=V.ray.intersectObjects(V.root.children,false).find(h=>h.object.visible&&h.object.isMesh&&"pk"in h.object.userData&&!h.object.userData.ghost);
  const gp=new THREE.Vector3(),ok=V.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-(lvlY()||0)),gp);
  return{pk:h?h.object.userData.pk:null,p:ok?[gp.x+V.CX,gp.z+V.CY]:null}}
+const hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const RAMP=()=>isDark()?["#14223a","#0f4a96","#1b64be","#338ced","#84b9f3","#cce3fd"]:["#f2f7fe","#cce3fd","#84b9f3","#338ced","#1b64be","#0e3d7e"];
+function hcolA(t){const R=RAMP(),x=Math.min(1,Math.max(0,t))*(R.length-1),i=Math.min(R.length-2,Math.floor(x)),f=x-i,a=hx(R[i]),b=hx(R[i+1]);return a.map((v,k)=>(v+(b[k]-v)*f)/255)}
+const hcol=t=>`rgb(${hcolA(t).map(v=>Math.round(v*255)).join(",")})`;
 const isDark=()=>{const m=getComputedStyle(document.body).backgroundColor.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])<300:false};
 function size3(){if(!V.ok)return;const el=$("view"),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;V.rd.setSize(w,h,false);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();orthoFrame();draw3()}
 function orthoFrame(){if(!V.fit)return;const el=$("view"),a=(el.clientWidth||1)/(el.clientHeight||1),hh=Math.max(V.fit.ext*.56/a,V.view==="top"?V.fit.ext*.56:V.fit.h*.75,4);V.oc.left=-hh*a;V.oc.right=hh*a;V.oc.top=hh;V.oc.bottom=-hh;V.oc.updateProjectionMatrix()}
@@ -971,12 +1007,12 @@ function mats(){
   edge:new THREE.LineBasicMaterial({color:"#111111",transparent:true,opacity:.85}),edgeL:new THREE.LineBasicMaterial({color:"#ffffff",transparent:true,opacity:.35}),
   defl:new THREE.MeshBasicMaterial({color:"#000000"}),ground:L({map:ctex("grd",lines("#f6f6f6","#e2e2e2",51),1,1)}),groundD:L({map:ctex("grdD",lines("#262626","#333333",51),1,1)}),
   sel:L({color:"#7a7a7a",emissive:"#222222"}),selZ:L({map:ctex("sz",(x,w)=>{x.fillStyle="#dcdcdc";x.fillRect(0,0,w,w);x.strokeStyle="#555";x.lineWidth=3;for(let i=-w;i<w;i+=24){x.beginPath();x.moveTo(i,w);x.lineTo(i+w,0);x.stroke()}},1/1.5,1/1.5)}),draft:new THREE.MeshBasicMaterial({color:"#000000"}),
-  timberD:L({map:ctex("gdD",grain("#bdbdbd","#3a3a3a"),1/1.6,1/.45)}),darkD:L({color:"#a8a8a8"}),nodeD:L({color:"#dddddd"}),heat:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})};
+  timberD:L({map:ctex("gdD",grain("#bdbdbd","#3a3a3a"),1/1.6,1/.45)}),darkD:L({color:"#a8a8a8"}),nodeD:L({color:"#dddddd"}),heat:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),ovl:new THREE.LineBasicMaterial({color:"#dc3c3d"})};
 }
 const MT=mk=>{const m=typeof mk==="string"?V.M[V.dark&&(mk==="timber"||mk==="dark"||mk==="node")?mk+"D":mk]:mk;return V.hl?(V.cur&&V.cur.t==="zone"?V.M.selZ:V.M.sel):m};
 function tagPk(m){if(V.cur!==undefined)m.userData.pk=V.cur}
 const FACE=[["z","y"],["z","y"],["x","z"],["x","z"],["x","y"],["x","y"]];
-function rootAdd(m){V.root.add(m);if(V.tag){V.roofs.push(m);m.visible=V.showRoof}}
+function rootAdd(m){if(V.yr)m.userData.yr=V.yr;if(V.gs)m.userData.gs=true;V.root.add(m);if(V.tag){V.roofs.push(m);m.visible=V.showRoof}}
 function edges(g,m,mk){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,20),mk==="timber"&&!V.dark?V.M.edgeL:V.M.edge);e.position.copy(m.position);e.rotation.copy(m.rotation);e.quaternion.copy(m.quaternion);rootAdd(e)}
 function addMesh(g,mk,edge,pos){const m=new THREE.Mesh(g,MT(mk));tagPk(m);if(pos)m.position.copy(pos);rootAdd(m);if(edge)edges(g,m,mk);return m}
 function boxG(w,h,d,long){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,D={x:w,y:h,z:d};
@@ -1002,13 +1038,13 @@ function slab(P,y0,t,mk){if(P.length<3||t<=0)return;const sh=new THREE.Shape(P.m
 const slabMk=s=>s.k==="clt"||s.k==="cltj"?"clt":s.k==="trap"||s.k==="grid"?"deckS":"rc";
 function build3(){
  if(!V.ok||!RES)return;const M=mats();
- V.root.traverse(o=>{if(o.geometry&&o.geometry!==V.cyl&&o.geometry!==V.sph)o.geometry.dispose()});V.root.clear();V.roofs=[];V.tag=false;V.cur=null;V.hl=false;V.dark=isDark();M.defl.color.set(V.dark?"#f2f2f2":"#000000");M.draft.color.set(V.dark?"#ffffff":"#000000");
+ V.root.traverse(o=>{if(o.geometry&&o.geometry!==V.cyl&&o.geometry!==V.sph)o.geometry.dispose()});V.root.clear();V.roofs=[];V.tag=false;V.cur=null;V.hl=false;V.yr=null;V.dark=isDark();M.defl.color.set(V.dark?"#f2f2f2":"#000000");M.draft.color.set(V.dark?"#ffffff":"#000000");
  V.pg=new THREE.Group();V.root.add(V.pg);
  const P0=[...S.zones.flatMap(z=>z.pts),...S.cols.map(c=>[c.x,c.y])];
  if(!P0.length){V.CX=V.CY=0;const gm=new THREE.Mesh(new THREE.PlaneGeometry(400,400),V.dark?M.groundD:M.ground);gm.userData.pk=null;gm.rotation.x=-Math.PI/2;gm.position.y=-.01;V.root.add(gm);drawDraft(p=>p);$("vnote").textContent="Empty scene: choose Column and click here or on the plan.";if(!V.fit){V.fit={ext:30,h:4};setView(V.view)}else draw3();return}
  const xs=P0.map(p=>p[0]),ys=P0.map(p=>p[1]),CX=(Math.min(...xs)+Math.max(...xs))/2,CY=(Math.min(...ys)+Math.max(...ys))/2,T=p=>[p[0]-CX,p[1]-CY];V.CX=CX;V.CY=CY;
  const ext=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),10),G=ext*6+80,Htop=Math.max(...S.zones.map(top),3);
- const GM=V.dark?M.groundD:M.ground,gm=new THREE.Mesh(new THREE.PlaneGeometry(G,G),GM);gm.userData.pk=null;GM.map.repeat.set(G/10,G/10);gm.rotation.x=-Math.PI/2;gm.position.y=-.31;V.root.add(gm);
+ const GM=V.dark?M.groundD:M.ground,gm=new THREE.Mesh(new THREE.PlaneGeometry(G,G),GM);gm.userData.pk=null;GM.map.repeat.set(G/10,G/10);GM.transparent=!!V.fnd;GM.opacity=V.fnd?.3:1;GM.depthWrite=!V.fnd;GM.needsUpdate=true;gm.rotation.x=-Math.PI/2;gm.position.y=-.31;V.root.add(gm);
  if(S.img){const tx=new THREE.TextureLoader().load(S.img.src,draw3);const im=new THREE.Mesh(new THREE.PlaneGeometry(S.img.w,S.img.h),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:Math.min(1,S.imgOp+.2)}));im.userData.pk=null;im.rotation.x=-Math.PI/2;const c=T([S.img.x+S.img.w/2,S.img.y+S.img.h/2]);im.position.set(c[0],.012,c[1]);im.renderOrder=2;V.root.add(im)}
  const colMap=new Map(RES.cols.filter(c=>!c.orphan).map(c=>[c.c.id,c]));
  const colW=(id,y)=>{const c=colMap.get(id);if(!c||!c.draw)return 0;const s=c.segs.find(s=>y<=s.yl+1e-3)||c.segs[c.segs.length-1];return Math.max(s.res.b,s.res.h)};
@@ -1017,16 +1053,16 @@ function build3(){
   if(o.err||o.z.pts.length<3){if(o.z.pts.length>2){V.cur={t:"zone",id:o.z.id};V.hl=isSel("zone",o.z.id);slab(o.z.pts.map(T),o.z.base-.3,.3,"glass");V.hl=false}continue}
   const z=o.z,P=z.pts.map(T),H=z.H,ns=z.ns,ty=o.ty;
   V.cur={t:"zone",id:z.id};V.hl=isSel("zone",z.id);
-  if(z.base<.01)slab(P,-.3,.3,"rc");
-  for(const L of o.lv){const sl=L.slab,mk=slabMk(sl),plate=ty==="plate",cltz=ty==="clt";
+  if(z.base<.01){V.yr=[0,.02];V.gs=true;slab(P,-.3,.3,"rc");V.gs=false;if(ty==="clt")for(const b of o.zb)obox(T(b.p),T(b.q),0,1,-.8,-.3,.6,"rc")}
+  for(const L of o.lv){const sl=L.slab,mk=slabMk(sl),plate=ty==="plate",cltz=ty==="clt";V.yr=[L.y-.01,L.y];
    if(L.roof){V.tag=!(plate||cltz);if(o.above)slab(P,L.y+o.hAb,.12,"deckS");else slab(P,L.y-L.t,L.t,mk);
     V.tag=true;const bu=Math.max(o.rf.L.reduce((a,x)=>a+x.mm,0)/1000,.05),tp=L.y+(o.above?o.hAb+.12:0);slab(P,tp,bu,z.rp==="green"||z.rp==="garden"?"green":"roof");V.tag=false}
    else slab(P,L.y-L.t-(L.k===0?.005:0),L.t,mk);
    if(sl.k==="plate")for(const c of o.zc){const b=colW(c.id,L.y)||.3,q=T([c.x,c.y]);box(b*2.4,.18,b*2.4,q[0],L.y-L.t-.09,q[1],"rc",null)}
   }
-  if(ty==="grid")gridDraw(P,lvY(z,ns),o.hAb,Math.min(.12,.03+o.Lmax*.002));
+  V.yr=[lvY(z,ns)-.01,lvY(z,ns)];if(ty==="grid")gridDraw(P,lvY(z,ns),o.hAb,Math.min(.12,.03+o.Lmax*.002),o.zc.map(c=>T([c.x,c.y])));
   V.hl=false;
-  for(const L of o.lv)for(const m of L.mem){const p=T(m.p),q=T(m.q),Lb=m.L,y=L.y-L.t;V.cur={t:"beam",id:m.id};V.hl=isSel("beam",m.id);
+  for(const L of o.lv)for(const m of L.mem){const p=T(m.p),q=T(m.q),Lb=m.L,y=L.y-L.t;V.cur={t:"beam",id:m.id};V.yr=m.kind==="vier"||m.kind==="wall"?[lvY(z,ns-1),L.y]:m.kind==="cltwall"&&L.k>0?[lvY(z,L.k-1),L.y]:[L.y-.01,L.y];V.hl=isSel("beam",m.id);
    if(m.kind==="beam"){beamDraw(p,q,m,y,colW(m.ca,L.y),colW(m.cb,L.y));
     if(L.roof&&ty==="portal"){for(const[s,sg]of[[0,1],[1,-1]]){const cp=s?q:p,tp=[p[0]+(q[0]-p[0])*(s+sg*.12),p[1]+(q[1]-p[1])*(s+sg*.12)];bar([cp[0],y-m.h-.07*Lb,cp[1]],[tp[0],y-m.h,tp[1]],m.bw*.45,m.mat==="steel"?"dark":m.mat)}}
     if(L.roof&&ty==="tree"){const drop=Math.min(1.5,.35*H);for(const[s,sg]of[[0,1],[1,-1]]){const cp=s?q:p,tp=[p[0]+(q[0]-p[0])*(s+sg*.2),p[1]+(q[1]-p[1])*(s+sg*.2)],yt=y-m.h-drop;bar([cp[0],yt,cp[1]],[tp[0],y-m.h,tp[1]],(m.brw||.15)/2,m.mat==="steel"?"dark":m.mat);node([cp[0],yt,cp[1]],(m.brw||.15)*.6)}}}
@@ -1035,7 +1071,7 @@ function build3(){
    else if(m.kind==="wall")wallDraw(p,q,lvY(z,ns-1),y,m.t,m.mat);
    else if(m.kind==="cltwall"&&L.k>0)cltWall(p,q,lvY(z,L.k-1),y);
   }
-  V.cur=null;V.hl=false;
+  V.cur=null;V.hl=false;V.yr=[lvY(z,ns)-.01,lvY(z,ns)];
   const g=o.gov&&!o.gov.slab?o.gov:null,yR=lvY(z,ns),roofL=o.lv[o.lv.length-1];
   if(g&&g.d>0){const p=T(g.p),q=T(g.q),ex=niceX(.045*g.L/Math.max(g.d/1000,1e-4)),amp=g.d/1000*ex,yd=(g.kind==="truss"?yR:g.kind==="vier"||g.kind==="wall"?lvY(z,ns-1):yR-roofL.t-(g.h||0))-.08;
    const nx=-(q[1]-p[1])/g.L,nz=(q[0]-p[0])/g.L,off=(g.bw||g.t||.2)/2+.12;let prev=null;
@@ -1045,14 +1081,15 @@ function build3(){
   for(let k=0;k<ns;k++)for(let i=0;i<2;i++){let pt=null;for(let t=0;t<25&&!pt;t++){const xs2=z.pts.map(a=>a[0]),ys2=z.pts.map(a=>a[1]),c=[Math.min(...xs2)+rnd()*(Math.max(...xs2)-Math.min(...xs2)),Math.min(...ys2)+rnd()*(Math.max(...ys2)-Math.min(...ys2))];if(pip(c,z.pts)&&polyD(c,z.pts)>1)pt=c}if(pt){const q=T(pt);person(q[0],lvY(z,k),q[1],pp++)}}
  }
  for(const c of RES.cols){const q=T([c.c.x,c.c.y]);V.cur={t:"col",id:c.c.id};V.hl=!!(S.sel&&S.sel.t==="col"&&S.sel.id===c.c.id)||bStart===c.c.id;
-  if(c.orphan||!c.draw){box(.3,3,.3,q[0],(c.c.from||0)+1.5,q[1],"glass",null);continue}
-  c.segs.forEach((s,i)=>{const mk=s.mat;let y0=s.y0,y1=i<c.segs.length-1?s.yl:s.y1;const b=s.res.b;
+  if(c.orphan||!c.draw){V.yr=[(c.c.from||0),(c.c.from||0)+3];box(.3,3,.3,q[0],(c.c.from||0)+1.5,q[1],"glass",null);continue}
+  if(c.fB){V.yr=[0,.02];const s0=c.segs[0],b0=Math.max(s0.res.b,s0.res.h,.3);box(c.fB,.6,c.fB,q[0],-.9,q[1],"rc",null);box(b0+.1,.6,b0+.1,q[0],-.3,q[1],"rc",null)}
+  c.segs.forEach((s,i)=>{const mk=s.mat;let y0=s.y0,y1=i<c.segs.length-1?s.yl:s.y1;const b=s.res.b;V.yr=[s.y0,s.yl];
    if(i===0&&y0<.01){if(mk==="steel"){box(b*1.9,.03,b*1.9,q[0],.015,q[1],"dark",null,false);y0=.03}else if(mk==="timber"){box(b*1.08,.16,b*1.08,q[0],.08,q[1],"dark",null,false);y0=.16}}
-   if(i===c.segs.length-1&&c.tree){const m=c.own.lv[c.own.lv.length-1].mem.find(m=>m.ca===c.c.id||m.cb===c.c.id);y1=Math.max(y0+.5,s.y1-(m?m.h:.4)-Math.min(1.5,.35*c.own.z.H))}
    if(y1-y0<.05)return;
    const g=secGeo(s.res.c,y1-y0);g.rotateZ(Math.PI/2);const m=new THREE.Mesh(g,MT(mk));tagPk(m);m.position.set(q[0],(y0+y1)/2,q[1]);rootAdd(m);edges(g,m,mk)})}
- V.cur=null;V.hl=false;drawDraft(T);
+ V.cur=null;V.hl=false;V.yr=null;drawDraft(T);
  if(MAPR)heat3(T);
+ ghostPass();
  for(let i=0;i<5;i++)person(Math.min(...xs)-CX-2.5,0,Math.min(...ys)-CY+i*(Math.max(...ys)-Math.min(...ys))/4,pp+i);
  $("vnote").textContent=notes.length?`Dashed line: deflection of the governing member, exaggerated (${notes.join("; ")}). Drag to turn, scroll to zoom; Roof shows the deck and build-up.`:"Drag to turn, scroll to zoom.";
  const key=[ext.toFixed(0),Htop.toFixed(1)].join();if(key!==V.ext){V.ext=key;V.fit={ext,h:Htop};setView(V.view)}else draw3();
@@ -1070,20 +1107,29 @@ function build3(){
  function wallDraw(p,q,yb,yt,t,mat){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),h=yt-yb,mk=mat==="rc"?"rc":"clt",band=Math.min(.9,h*.28),pe=Math.min(Math.max(h,1.2)/L,.3);
   obox(p,q,0,1,yb,yb+band,t,mk);obox(p,q,0,1,yt-band,yt,t,mk);obox(p,q,0,pe,yb+band,yt-band,t,mk);obox(p,q,1-pe,1,yb+band,yt-band,t,mk);obox(p,q,pe,1-pe,yb+band,yt-band,t*.25,"glass",false)}
  function cltWall(p,q,y0,y1){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),h=y1-y0;let s=0;while(s<L-.01){const w=Math.min(2.4,L-s);obox(p,q,s/L,(s+w)/L,y0,y1,.12,"clt");s+=w;if(s<L-.01){const gw=Math.min(1.4,L-s);obox(p,q,s/L,(s+gw)/L,y0,y0+h*.35,.12,"clt");obox(p,q,s/L,(s+gw)/L,y1-h*.2,y1,.12,"clt");obox(p,q,s/L,(s+gw)/L,y0+h*.35,y1-h*.2,.04,"glass",false);s+=gw}}}
- function gridDraw(P,y0,d,rr){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),m=2.5,nx=Math.max(1,Math.round((x1-x0)/m)),nz=Math.max(1,Math.round((z1-z0)/m)),mx=(x1-x0)/nx,mz=(z1-z0)/nz,y1=y0+d;
+ function gridDraw(P,y0,d,rr,cols){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),m=2.5,nx=Math.max(1,Math.round((x1-x0)/m)),nz=Math.max(1,Math.round((z1-z0)/m)),mx=(x1-x0)/nx,mz=(z1-z0)/nz,y1=y0+d;
   const inP=(x,z)=>pip([x,z],P)||polyD([x,z],P)<.3,T2=[];for(let i=0;i<=nx;i++){T2[i]=[];for(let j=0;j<=nz;j++)T2[i][j]=inP(x0+i*mx,z0+j*mz)}
   const tp=(i,j)=>[x0+i*mx,y1,z0+j*mz];
   for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){if(!T2[i][j])continue;node(tp(i,j),rr*2);if(i<nx&&T2[i+1][j])bar(tp(i,j),tp(i+1,j),rr,"dark");if(j<nz&&T2[i][j+1])bar(tp(i,j),tp(i,j+1),rr,"dark")}
   const B2=(i,j)=>inP(x0+(i+.5)*mx,z0+(j+.5)*mz),bp=(i,j)=>[x0+(i+.5)*mx,y0,z0+(j+.5)*mz];
-  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(!B2(i,j))continue;node(bp(i,j),rr*2);if(i<nx-1&&B2(i+1,j))bar(bp(i,j),bp(i+1,j),rr,"dark");if(j<nz-1&&B2(i,j+1))bar(bp(i,j),bp(i,j+1),rr,"dark");for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])if(T2[i+a][j+b])bar(bp(i,j),tp(i+a,j+b),rr*.8,"dark")}}
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(!B2(i,j))continue;node(bp(i,j),rr*2);if(i<nx-1&&B2(i+1,j))bar(bp(i,j),bp(i+1,j),rr,"dark");if(j<nz-1&&B2(i,j+1))bar(bp(i,j),bp(i,j+1),rr,"dark");for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])if(T2[i+a][j+b])bar(bp(i,j),tp(i+a,j+b),rr*.8,"dark")}
+  const BN=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if(B2(i,j))BN.push(bp(i,j));
+  for(const c of cols||[]){const top=[c[0],y0,c[1]],nb=BN.map(n=>[Math.hypot(n[0]-c[0],n[2]-c[1]),n]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<1.6*Math.max(mx,mz));
+   for(const[,n]of nb)bar(top,n,rr*1.3,"dark");node(top,rr*2.6)}}
 }
-function heat3(T){const wm=Math.max(...MAPR.map(r=>r.wmax),1e-6);
- for(const r of MAPR){if(r.bad)continue;const pos=[],col=[],y=r.y+r.above+.03+(r.roof&&!r.above?0:0);
-  for(const n of r.nodes){const v=1-.88*Math.max(0,n.w)/wm,c=T([n.x,n.y]),hx=r.sx/2,hz=r.sy/2,q=[[c[0]-hx,c[1]-hz],[c[0]+hx,c[1]-hz],[c[0]+hx,c[1]+hz],[c[0]-hx,c[1]+hz]];
-   for(const k of[0,1,2,0,2,3]){pos.push(q[k][0],y,q[k][1]);col.push(v,v,v)}}
+function heat3(T){const MV=MAPR.filter(mapVis);if(!MV.length)return;const wm=Math.max(...MV.map(r=>r.wmax),1e-6);
+ for(const r of MV){if(r.bad)continue;const pos=[],col=[],y=r.y+r.above+.03+(r.roof&&!r.above?0:0);
+  const ov=[];for(const n of r.nodes){const v=hcolA(Math.max(0,n.w)/wm),c=T([n.x,n.y]),hx=r.sx/2,hz=r.sy/2,q=[[c[0]-hx,c[1]-hz],[c[0]+hx,c[1]-hz],[c[0]+hx,c[1]+hz],[c[0]-hx,c[1]+hz]];
+   for(const k of[0,1,2,0,2,3]){pos.push(q[k][0],y,q[k][1]);col.push(...v)}if(n.r>1)ov.push(q[0][0],y+.01,q[0][1],q[2][0],y+.01,q[2][1])}
+  if(ov.length){const gl=new THREE.BufferGeometry();gl.setAttribute("position",new THREE.Float32BufferAttribute(ov,3));const ls=new THREE.LineSegments(gl,V.M.ovl);ls.renderOrder=4;V.root.add(ls)}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));const m=new THREE.Mesh(g,V.M.heat);m.renderOrder=3;V.root.add(m)}}
+const GH=new Map();
+function ghostPass(){const E=EL(),k=S.act;
+ for(const o of V.root.children){const yr=o.userData.yr;if(!o.material||!yr)continue;
+  const off=(k>=0&&!(yr[1]>E[k]+.01&&yr[0]<E[k+1]+.01))||(V.fnd&&o.userData.gs);if(!off)continue;
+  let g=GH.get(o.material.uuid);if(!g){g=o.material.clone();g.transparent=true;g.opacity=o.isLineSegments?.1:.12;g.depthWrite=false;GH.set(o.material.uuid,g)}o.material=g;o.userData.ghost=true}}
 function drawDraft(T){const y=(lvlY()||0)+.06,pts=[...draft];if(tool==="zone"&&pts.length){pts.forEach((p,i)=>{const a=T(p);node([a[0],y,a[1]],.18);if(i){const b=T(pts[i-1]);bar([b[0],y,b[1]],[a[0],y,a[1]],.05,"draft")}})}}
-function person(x,y,z,i){const P=V.people[i%V.people.length],sp=new THREE.Sprite(V.dark?P.mw:P.m);sp.center.set(.5,0);sp.scale.set(1.75*P.a,1.75,1);sp.position.set(x,y,z);V.pg.add(sp)}
+function person(x,y,z,i){if(S.act>=0&&Math.abs(y-EL()[S.act])>.05)return;const P=V.people[i%V.people.length],sp=new THREE.Sprite(V.dark?P.mw:P.m);sp.center.set(.5,0);sp.scale.set(1.75*P.a,1.75,1);sp.position.set(x,y,z);V.pg.add(sp)}
 function setView(v){if(!V.ok||!V.fit)return;V.view=v;const{ext,h}=V.fit;
  V.ctl.enabled=v==="axo";V.octl.enabled=v!=="axo";
  if(v==="axo"){const rad=.5*Math.hypot(ext,ext*.7,h+3),dist=rad/Math.sin(15*Math.PI/180)*.95,d=new THREE.Vector3(-1,.62,1.05).normalize();V.ctl.target.set(0,h*.35,0);V.cam.position.copy(V.ctl.target).addScaledVector(d,dist);V.ctl.update()}
@@ -1139,7 +1185,7 @@ function report(){
   ["Checks",errs||fails?`${errs+fails} to fix`:"All pass",errs?"a zone is incomplete":fails?"a member is too small":"strength, buckling, deflection",errs||fails]];
  $("figs").innerHTML=F.map(f=>`<div class="fig"><span>${f[0]}</span><b><span class="${f[3]?"over":""}" style="color:inherit">${esc(f[1])}</span></b><span>${esc(f[2])}</span></div>`).join("");
  $("t-z").textContent=R.zr.length?`${R.zr.length} zone${R.zr.length>1?"s":""}, ${eur(R.total)} in all`:"No zones yet: draw one with the Zone tool";
- $("ztab").innerHTML=`<thead><tr><th>Zone</th><th>Material and system</th><th class="n">Storeys</th><th class="n">Area</th><th>Main member</th><th class="n">Deflection</th><th class="n">Cost</th></tr></thead><tbody>`+R.zr.map(r=>`<tr data-id="${r.id}" class="${r.id===S.zid?"sel":""}"><td>${esc(r.z.name)}</td><td>${r.err?esc(r.err):`${MAT[r.fm]}, ${TYN[r.ty]}`}</td><td class="n">${r.z.ns} × ${n1(r.z.H)} m${r.z.base>0?` from +${n2(r.z.base)}`:""}</td><td class="n">${nf.format(r.A)} m²</td><td>${r.err?"":esc(r.gov?r.gov.name:"")}</td><td class="n">${r.gov?`<span class="${r.gov.d>r.gov.dl?"over":""}">${nf.format(r.gov.d)} mm</span>`:""}</td><td class="n">${eur(R.zcost[r.id]||0)}</td></tr>`).join("")+`</tbody>`;
+ $("ztab").innerHTML=`<thead><tr><th>Zone</th><th>Material and system</th><th class="n">Storeys</th><th class="n">Area</th><th>Main member</th><th class="n">Deflection</th><th class="n">Cost</th></tr></thead><tbody>`+R.zr.map(r=>`<tr data-id="${r.id}" class="${r.id===S.zid?"sel":""}"><td>${esc(r.z.name)}</td><td>${r.err?esc(r.err):`${MAT[r.fm]}, ${TYN[r.ty]}`}</td><td class="n">${stLab(r.z)}</td><td class="n">${nf.format(r.A)} m²</td><td>${r.err?"":esc(r.gov?r.gov.name:"")}</td><td class="n">${r.gov?`<span class="${r.gov.d>r.gov.dl?"over":""}">${nf.format(r.gov.d)} mm</span>`:""}</td><td class="n">${eur(R.zcost[r.id]||0)}</td></tr>`).join("")+`</tbody>`;
  if(!zsel){$("t-d").textContent="Selected zone";$("s-d").textContent="Draw a zone to see its sections.";$("cards").innerHTML="";$("loads").innerHTML="";$("alts").innerHTML=""}
  else if(zsel.err){$("t-d").textContent=zsel.z.name;$("s-d").textContent=zsel.err;$("cards").innerHTML="";$("loads").innerHTML="";$("alts").innerHTML=""}
  else detail(zsel);
@@ -1168,7 +1214,7 @@ function colCard(cz,r){
  else rows=`<dt>Course limit 3.9 MPa</dt><dd>${nf.format(i.Nc)} kN (${nf.format(i.uC*100)}%)</dd><dt>Slenderness λ, λlim</dt><dd>${nf.format(x.lam)}, ${nf.format(i.lim)}</dd><dt>EC2 with 2nd order</dt><dd>MEd ${n1(i.MEd)} of ${n1(i.MRd)} kNm (${nf.format(i.uE*100)}%)</dd>`;
  return`<div class="card"><h3>Most loaded column</h3><div class="pic">${xsec(c,cz.mat,sc,true)}</div><div class="big">${esc(x.n)}${unitOf(cz.mat)} at the bottom</div>
  <div class="chkb">${bar(x.u,cz.mat==="rc"?"Compression and slenderness":"Buckling")}</div>
- <dl class="kv"><dt>Design load NEd</dt><dd>${nf.format(s.NEd)} kN (service ${nf.format(s.N)})</dd><dt>Free length</dt><dd>${n2(s.y1-s.y0)} m</dd>${rows}${cz.segs.map((s,k)=>`<dt>Storey ${k+1}, +${n2(s.y0)} to +${n2(s.yl)}</dt><dd class="${s.res.ok?"":"over"}">${s.mat!==cz.mat?MAT[s.mat]+", ":""}${esc(s.res.n)}${unitOf(s.mat)}, ${nf.format(s.NEd)} kN</dd>`).reverse().join("")}</dl><a class="small" href="${REF[cz.mat][1]}">Checked after ${REF[cz.mat][0]}</a></div>`}
+ <dl class="kv"><dt>Design load NEd</dt><dd>${nf.format(s.NEd)} kN (service ${nf.format(s.N)})</dd>${cz.fB?`<dt>Pad footing, soil 150 kPa</dt><dd>${n1(cz.fB)} × ${n1(cz.fB)} × 0.6 m</dd>`:""}<dt>Free length</dt><dd>${n2(s.y1-s.y0)} m</dd>${rows}${cz.segs.map((s,k)=>`<dt>Storey ${k+1}, +${n2(s.y0)} to +${n2(s.yl)}</dt><dd class="${s.res.ok?"":"over"}">${s.mat!==cz.mat?MAT[s.mat]+", ":""}${esc(s.res.n)}${unitOf(s.mat)}, ${nf.format(s.NEd)} kN</dd>`).reverse().join("")}</dl><a class="small" href="${REF[cz.mat][1]}">Checked after ${REF[cz.mat][0]}</a></div>`}
 function detail(r){
  const z=r.z;
  $("t-d").textContent=`${z.name}: ${TYN[r.ty]} in ${MAT[r.fm]}`;
@@ -1204,7 +1250,7 @@ $("ztab").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");
 
 /* ---------- pipeline ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,img:null}))}catch(x){}}}
-function recompute(){RES=computeAll();fillLevels();try{MAPR=solveAll()}catch(e){MAPR=null}renderPlan();build3();report();save()}
+function recompute(){sync();RES=computeAll();fillStoreys();try{MAPR=solveAll()}catch(e){MAPR=null}renderPlan();build3();report();save()}
 let raf=0;function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(recompute)}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
 $("rates").innerHTML=Object.keys(R0).map(k=>`<label>${RATE_LABEL[k]}<input type="number" id="r-${k}" step="any" min="0"></label>`).join("");
@@ -1216,7 +1262,7 @@ $("connect").addEventListener("click",connect);$("undo").addEventListener("click
 $("zin").addEventListener("click",()=>zoom(1/1.3));$("zout").addEventListener("click",()=>zoom(1.3));$("zfit").addEventListener("click",fitPlan);
 $("example").addEventListener("click",()=>{push();const h=hist.slice();S=example();hist=h;afterLoad();toast("Example loaded. Undo brings your plan back.")});
 document.querySelectorAll("[data-clr]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.clr;
- if(k==="all"){push();const h=hist.slice(),R1=S.R,im=S.img;S=blank();S.R=R1;S.img=im;hist=h;afterLoad();setTool("col");toast("Scene cleared; the plan image stays. Undo brings it back.");return}
+ if(k==="all"){push();const h=hist.slice(),R1=S.R,im=S.img,st=S.st.slice();S=blank();S.R=R1;S.img=im;S.st=st;hist=h;afterLoad();setTool("col");toast("Scene cleared; the plan image stays. Undo brings it back.");return}
  push();
  if(k==="beams")S.beams=[];
  if(k==="cols"){S.cols=[];S.beams=[]}
@@ -1229,6 +1275,7 @@ document.querySelectorAll("[data-clr]").forEach(b=>b.addEventListener("click",()
 $("zfill").addEventListener("change",e=>$("planw").classList.toggle("nofill",!e.target.checked));
 $("vtabs").addEventListener("click",e=>{const b=e.target.closest("[data-vw]");if(!b)return;$("views").className="views "+b.dataset.vw;document.querySelectorAll("#vtabs button").forEach(x=>x.classList.toggle("on",x===b));requestAnimationFrame(()=>{renderPlan();size3()})});
 $("vbar").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)setView(b.dataset.v)});
+$("fndbtn").addEventListener("click",()=>{V.fnd=!V.fnd;$("fndbtn").classList.toggle("on",V.fnd);$("fndbtn").setAttribute("aria-pressed",V.fnd);build3()});
 $("roofbtn").addEventListener("click",()=>{V.showRoof=!V.showRoof;$("roofbtn").classList.toggle("on",V.showRoof);$("roofbtn").setAttribute("aria-pressed",V.showRoof);for(const o of V.roofs)o.visible=V.showRoof;draw3()});
 document.addEventListener("keydown",e=>{const tg=e.target;if(/INPUT|SELECT|TEXTAREA/.test(tg.tagName))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
@@ -1236,7 +1283,7 @@ document.addEventListener("keydown",e=>{const tg=e.target;if(/INPUT|SELECT|TEXTA
  if(e.key==="Delete"||e.key==="Backspace"){if(S.sel){e.preventDefault();delSel()}return}
  if(e.key==="Enter"&&tool==="zone"&&draft.length>2){closeZone();return}
  const m={v:"select",c:"col",b:"beam",z:"zone",e:"erase"}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey&&!e.altKey)setTool(m)});
-$("copy").addEventListener("click",async()=>{const R=RES;const t=[`Structure plan: ${S.zones.length} zones, ${nf.format(R.gfa||0)} m² of floor, cost ${eur(R.total)} (about ±30%)`,...R.zr.map(r=>r.err?`${r.z.name}: ${r.err}`:`${r.z.name}: ${MAT[r.fm]}, ${TYN[r.ty]}, ${r.z.ns} storeys of ${n1(r.z.H)} m from +${n2(r.z.base)}, ${nf.format(r.A)} m²; roof ${r.rd.n}, floors ${r.fd.n}; ${r.gov?r.gov.name+", deflection "+nf.format(r.gov.d)+" mm":""}; cost ${eur(R.zcost[r.id]||0)}`)].join("\n");
+$("copy").addEventListener("click",async()=>{const R=RES;const t=[`Structure plan: ${S.zones.length} zones, ${nf.format(R.gfa||0)} m² of floor, cost ${eur(R.total)} (about ±30%)`,...R.zr.map(r=>r.err?`${r.z.name}: ${r.err}`:`${r.z.name}: ${MAT[r.fm]}, ${TYN[r.ty]}, ${stLab(r.z)}, ${nf.format(r.A)} m²; roof ${r.rd.n}, floors ${r.fd.n}; ${r.gov?r.gov.name+", deflection "+nf.format(r.gov.d)+" mm":""}; cost ${eur(R.zcost[r.id]||0)}`)].join("\n");
  try{await navigator.clipboard.writeText(t);toast("Summary copied")}catch(e){toast("Copy was blocked by the browser")}});
 addEventListener("claude:export",e=>{try{e.detail.setRows("#ztab",RES.zr.map(r=>({Zone:r.z.name,Material:MAT[r.fm],System:TYN[r.ty],Storeys:r.z.ns,"Starts at m":r.z.base,"Area m²":Math.round(r.A),"Main member":r.err||(r.gov?r.gov.name:""),"Deflection mm":r.gov?Math.round(r.gov.d):"","Cost €":Math.round(RES.zcost[r.id]||0)})))}catch(x){}});
 const themeObs=new MutationObserver(()=>{renderPlan();build3();themeLabel()});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -1249,7 +1296,7 @@ const planRO=new ResizeObserver(()=>renderPlan());planRO.observe($("planw"));
 function afterLoad(){Object.assign(R,S.R);fillRates();$("sn").value=String(S.snow);if($("sn").selectedIndex<0){$("sn").value="1.2";S.snow=1.2}$("lim").value=String(S.lim);$("snapv").value=String(S.snapv);if($("snapv").selectedIndex<0)$("snapv").value="0.5";$("imgop").value=S.imgOp;fillZ();V.ext="";recompute();fitPlan()}
 function start(d){
  let s=d&&d.zones?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY)||"null")||JSON.parse(localStorage.getItem(OLDKEY)||"null")}catch(e){}
- S=s&&s.zones?{...blank(),...s,R:{...R0,...(s.R||{})}}:example();
+ S=s&&s.zones?{...blank(),...migrate(s),R:{...R0,...(s.R||{})}}:example();
  S.zones=S.zones.map(fixZone);S.cols.forEach(c=>{if(c.from==null)c.from=0});S.sel=null;
  init3D();afterLoad();setTool("select");
  window.claude?.hot?.snapshot?.(()=>S);
